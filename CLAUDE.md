@@ -4,6 +4,9 @@ Screens vacations from Boston (BOS, 2 adults, 7–21 days) for value: compares t
 cost of flights + lodging + activities against comparable benchmark trips, with safety
 and entry-requirement screening. Decision support only — never books travel.
 
+**Purpose, hypotheses and status:** see the Purpose card at the top of `README.md`. The
+work follows `../standards/research-lifecycle.md`.
+
 ## Orientation
 - `docs/project_status.md` — current phase (Phase 7, first low-confidence benchmark pass)
 - `references/project_full_instructions.md` — full operating policy

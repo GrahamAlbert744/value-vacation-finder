@@ -1,5 +1,23 @@
 \# Value Vacation Finder
 
+## Purpose card
+- **Question:** Can I find trips from Boston whose total cost (flights, lodging,
+  activities) is well below comparable trips, without giving up safety or quality?
+- **Why I care:** family travel on a budget, and the same "value" lens I use for stocks
+  and houses.
+- **Hypotheses (draft):**
+  - For the same destination and quality, shoulder-season dates cut the total trip cost
+    by 20% or more.
+  - Total trip cost ranks destinations differently than flight price alone.
+- **Data:** the Expedia and Tripadvisor connectors, Viator (not connected yet), travel
+  advisories, and Google Calendar for open dates.
+- **Artifact + audience:** a trip page with a cost breakdown against benchmarks, for my
+  family.
+- **Status:** parked (2026-12-06).
+- **Tools this teaches:** saving structured connector data with run IDs; a scheduled
+  price watch.
+- Method: [../standards/research-lifecycle.md](../standards/research-lifecycle.md)
+
 
 
 Value Vacation Finder is a Python data science project that identifies potentially undervalued vacation opportunities from Boston.

@@ -12,8 +12,9 @@ ahead. A script adds up the total cost and compares it with that place's past pr
 this week's top picks, a full ranked table with booking links, and an archive of past weeks.
 
 **Where we want to go.** Mostly Western European and Southeast Asian cities (7–21 days).
-Short trips (3–5 days) to Quebec (driving, lodging only), Newfoundland and New York City.
-Later: African gorilla-trek and safari gateways.
+Short trips (3–5 days) to Quebec City and other Quebec areas (driving, lodging only),
+Newfoundland, Halifax and New York City. Later: African gorilla-trek and safari gateways,
+and multi-day bike trips (Anjali's interest; parked for now as too complex).
 
 **Success.** Within about 8 weeks every target has a price history. The list then reliably
 flags trips at least 15% below their usual cost, and at least one of them is good enough

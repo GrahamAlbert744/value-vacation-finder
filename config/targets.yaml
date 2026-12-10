@@ -43,13 +43,19 @@ targets:
   - { place: "Siem Reap, Cambodia",  airports: [SAI],      tier: primary, region: Southeast Asia, nights: [10, 14], active: true }
 
   # ---------------- Short trips ----------------
-  - { place: "Quebec City, Quebec",  airports: [],         tier: short, region: Quebec, nights: [3, 4], needs_airfare: false, active: true }
+  - { place: "Quebec City, Quebec",  airports: [],         tier: short, region: Quebec, nights: [3, 4], needs_airfare: false, active: true, notes: "Anjali's pick" }
   - { place: "Montreal, Quebec",     airports: [],         tier: short, region: Quebec, nights: [3, 4], needs_airfare: false, active: true }
   - { place: "Eastern Townships, Quebec", airports: [],    tier: short, region: Quebec, nights: [3, 4], needs_airfare: false, active: true }
   - { place: "Charlevoix, Quebec",   airports: [],         tier: short, region: Quebec, nights: [3, 4], needs_airfare: false, active: true }
-  - { place: "St. John's, Newfoundland", airports: [YYT],  tier: short, region: Atlantic Canada, nights: [4, 5], active: true }
+  - { place: "St. John's, Newfoundland", airports: [YYT],  tier: short, region: Atlantic Canada, nights: [4, 5], active: true, notes: "Anjali's pick" }
+  - { place: "Halifax, Nova Scotia", airports: [YHZ],      tier: short, region: Atlantic Canada, nights: [4, 5], active: true, notes: "Anjali's pick (added 2026-12-09)" }
   - { place: "New York City, New York", airports: [JFK, LGA, EWR], tier: short, region: US Northeast, nights: [3, 4], active: true,
-      notes: "Train or bus may beat flying; the routine prices flights only for now." }
+      notes: "Anjali's pick. Train or bus may beat flying; the routine prices flights only for now." }
+
+# ---------------- Ideas parked (not scanned) ----------------
+# Multi-day bike trips (Anjali likes them). Noted 2026-12-09; set aside as too complex for now.
+# When revisited: guided or self-guided multi-day tours (Viator / GetYourGuide may list some),
+# and routes near the places above (e.g. Quebec's Route Verte, Nova Scotia, Newfoundland).
 
   # ---------------- Later: Africa, gorilla treks and safaris ----------------
   - { place: "Kigali, Rwanda",       airports: [KGL], tier: later, region: Africa, nights: [7, 10], active: false, notes: "Volcanoes NP gorilla treks" }

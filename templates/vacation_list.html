@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacation value list</title>
+<meta name="claude:search" content="A weekly ranked list of vacation trips, each pairing a round-trip flight with good-value lodging and comparing its total cost with similar trips and with its own price history. It looks like an airport departures board on top, followed by a sortable, filterable table with booking links and an archive of earlier weeks. Also known as a travel deal tracker or trip value screener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a weekly travel shortlist two people read over Sunday coffee
+   IDEA an airport departures board, its rows ordered by value instead of time
+   PICTURE the board itself: the top five trips as large board rows on a cobalt field
+   COLOUR white ground, cobalt #1446a0 board, tangerine #ff6b2c for the best value, one grey
+   TYPE Archivo wide 800 for places and prices + Archivo for text
+   LAYOUT title and run line across the top, board full width, then filters + table, archive, method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b1);--rule:light-dark(#dfe3e8,#2a313b);--board:light-dark(#1446a0,#0f2f6b);--boardink:#ffffff;--boardmute:#b9c9ea;--hot:#ff6b2c;--good:light-dark(#0f7b4f,#3fcf8e);--panel:light-dark(#f3f6fb,#151b24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-stretch:115%;font-weight:800;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;font-stretch:112%;font-weight:800;margin:0 0 14px}
+.lede{color:var(--mute);margin:0;max-width:70ch}
+.board{background:var(--board);color:var(--boardink)}
+.brd{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,2.4fr) minmax(0,1.6fr) auto auto;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid color-mix(in srgb,#fff 18%,transparent)}
+.row:last-child{border-bottom:0}
+.rk{font-size:30px;font-weight:800;font-stretch:120%;color:var(--boardmute);font-variant-numeric:tabular-nums}
+.row.top .rk{color:var(--hot)}
+.pl{font-size:clamp(20px,2.6vw,30px);font-weight:800;font-stretch:118%;line-height:1.1}
+.sub{color:var(--boardmute);font-size:14px}
+.px{font-size:clamp(22px,2.8vw,32px);font-weight:800;font-stretch:112%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:4px 10px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,#fff 16%,transparent)}
+.tag.hot{background:var(--hot);color:#1a0d05}
+.empty{padding:28px 4px;color:var(--boardmute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,button{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.count{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);padding:8px 8px;white-space:nowrap}
+th button{all:unset;cursor:pointer}
+th button:focus-visible{outline:3px solid var(--hot)}
+td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mute);font-size:13px}
+.v{font-weight:700;white-space:nowrap}
+.v.up{color:var(--good)}
+.v.dn{color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+.fail{color:var(--mute);font-style:italic}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.wk{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.wk h3{margin:0 0 6px;font-size:16px}
+.wk ol{margin:0;padding-left:1.2em}
+.method{background:var(--panel)}
+.method p,.method li{max-width:75ch}
+@media(max-width:720px){.row{grid-template-columns:2.2em minmax(0,1fr) auto;row-gap:4px}.row .dt{grid-column:2/4}.row .tg{grid-column:2/4}.rk{font-size:22px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.row{animation:flip .5s ease-out both}@keyframes flip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Best-value trips this week</h1>
+  <p class="lede" id="runline">Flights from Boston for 2 adults plus lodging rated 4.0 or better, ranked by value. Decision support only: nothing is booked.</p>
+</div></header>
+
+<section class="band board" aria-label="Top five trips"><div class="wrap">
+  <div class="brd" id="board"><div class="empty">No scan has run yet.</div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every trip priced this run</h2>
+  <div class="ctl">
+    <label for="fRegion" class="count">Region</label>
+    <select id="fRegion"><option value="">All regions</option></select>
+    <label for="fTier" class="count">Trip type</label>
+    <select id="fTier"><option value="">All</option><option value="primary">Long trips</option><option value="short">Short trips</option><option value="later">Africa (later)</option></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="scroll">
+    <table class="stack" id="tbl">
+      <thead><tr>
+        <th><button data-k="rank">Rank</button></th><th><button data-k="place">Trip</button></th>
+        <th>Flight</th><th>Lodging</th>
+        <th><button data-k="total_usd">Total</button></th><th><button data-k="per_night_usd">Per night</button></th>
+        <th><button data-k="value_score">Value</button></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Earlier weeks</h2>
+  <div class="arch" id="arch"><p class="count">The archive starts after the second weekly run.</p></div>
+</div></section>
+
+<section class="band method"><div class="wrap">
+  <h2>How value is judged</h2>
+  <ul>
+    <li><b>Total</b> = round-trip flight for 2 (none for Quebec drives) + the whole lodging stay. Prices come straight from the Expedia and Tripadvisor connectors on the run date. Prices change, so check the booking link.</li>
+    <li><b>Below usual</b> compares the total with the median of earlier weekly runs for the same place and trip length. It needs at least 3 earlier runs; 8 or more counts as high confidence.</li>
+    <li>Until then, <b>vs similar trips</b> compares the cost per night with other trips in the same region this week. It is weaker evidence, so it counts half in the ranking.</li>
+    <li>Rows a connector failed to price stay in the table, marked, and are never filled with estimates.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const DATA=/*__DATA__*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>v==null||v===''?'':'$'+Math.round(+v).toLocaleString('en-US');
+const pct=v=>v==null||v===''?'':Math.round(Math.abs(+v)*100)+'%';
+const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+const day=s=>{if(!s)return'';const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const valueText=r=>{
+  if(r.vs_usual_pct!=null&&r.vs_usual_pct!=='')return{t:(+r.vs_usual_pct>=0?pct(r.vs_usual_pct)+' below usual':pct(r.vs_usual_pct)+' above usual'),up:+r.vs_usual_pct>=.05};
+  if(r.vs_peers_pct!=null&&r.vs_peers_pct!=='')return{t:(+r.vs_peers_pct>=0?pct(r.vs_peers_pct)+' cheaper than similar':pct(r.vs_peers_pct)+' dearer than similar')+' · no history yet',up:+r.vs_peers_pct>=.15};
+  return{t:r.total_usd==null||r.total_usd===''?'not priced':'no comparison yet',up:false};
+};
+const rows=(DATA&&DATA.rows)||[];
+const runline=document.getElementById('runline');
+if(DATA){const priced=rows.filter(r=>r.total_usd!=null&&r.total_usd!=='').length;
+  runline.textContent=`Scan of ${day(DATA.run_date)} (${DATA.run_id}): ${priced} of ${rows.length} trips priced. Flights from Boston for 2 adults plus lodging rated 4.0 or better, ranked by value. Nothing is booked.`;}
+
+const board=document.getElementById('board');
+const has=v=>v!=null&&v!=='';
+let top=rows.filter(r=>has(r.rank)).slice(0,5);
+if(!top.length)top=rows.filter(r=>has(r.per_night_usd)).sort((a,b)=>a.per_night_usd-b.per_night_usd).slice(0,5);
+if(top.length){board.innerHTML=top.map((r,i)=>{const v=valueText(r);return `<div class="row${i===0?' top':''}">
+  <div class="rk">${esc(has(r.rank)?r.rank:i+1)}</div>
+  <div><div class="pl">${esc(r.place)}</div><div class="sub">${esc(r.region)}</div></div>
+  <div class="dt"><div>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}</div><div class="sub">${esc(r.nights)} nights · ${esc(r.lodging_name)}</div></div>
+  <div class="tg"><span class="tag${v.up?' hot':''}">${esc(v.t)}</span></div>
+  <div class="px">${esc(usd(r.total_usd))}</div></div>`}).join('');}
+
+const fRegion=document.getElementById('fRegion'),fTier=document.getElementById('fTier');
+[...new Set(rows.map(r=>r.region))].sort().forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;fRegion.appendChild(o)});
+let sortKey='rank',asc=true;
+try{const s=JSON.parse(localStorage.getItem('vvf_filters')||'{}');if(s.region)fRegion.value=s.region;if(s.tier)fTier.value=s.tier}catch(e){}
+const cmp=(a,b)=>{const x=a[sortKey],y=b[sortKey];const ex=x==null||x==='',ey=y==null||y==='';if(ex||ey)return ex-ey;const nx=+x,ny=+y;const d=isNaN(nx)||isNaN(ny)?String(x).localeCompare(String(y)):nx-ny;return asc?d:-d};
+const render=()=>{
+  const list=rows.filter(r=>(!fRegion.value||r.region===fRegion.value)&&(!fTier.value||r.tier===fTier.value)).sort(cmp);
+  document.getElementById('count').textContent=`${list.length} trip${list.length===1?'':'s'}`;
+  document.getElementById('tb').innerHTML=list.length?list.map(r=>{const v=valueText(r);const priced=r.total_usd!=null&&r.total_usd!=='';
+    return `<tr>
+    <td class="n" data-l="Rank">${esc(r.rank)}</td>
+    <td data-l="Trip"><b>${esc(r.place)}</b><small>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}, ${esc(r.nights)} nights</small></td>
+    <td data-l="Flight">${r.flight_usd!=null&&r.flight_usd!==''?link(r.flight_link,usd(r.flight_usd))+`<small>${esc(r.flight_summary)}</small>`:'<small>drive, no flight</small>'}</td>
+    <td data-l="Lodging">${r.lodging_total_usd!=null&&r.lodging_total_usd!==''?link(r.lodging_link,usd(r.lodging_total_usd))+`<small>${esc(r.lodging_name)}${r.lodging_rating?' · '+esc(r.lodging_rating)+'/5':''} · ${esc(r.lodging_source)}</small>`:''}</td>
+    <td class="n" data-l="Total">${priced?`<b>${esc(usd(r.total_usd))}</b>`:`<span class="fail">${esc(r.status)}</span>`}</td>
+    <td class="n" data-l="Per night">${esc(usd(r.per_night_usd))}</td>
+    <td data-l="Value"><span class="v ${v.up?'up':'dn'}">${esc(v.t)}</span>${r.notes?`<small>${esc(r.notes)}</small>`:''}</td></tr>`}).join(''):'<tr><td colspan="7">No trips match these filters.</td></tr>';
+  try{localStorage.setItem('vvf_filters',JSON.stringify({region:fRegion.value,tier:fTier.value}))}catch(e){}
+};
+fRegion.addEventListener('change',render);fTier.addEventListener('change',render);
+document.querySelectorAll('th button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=(k==='rank'||k==='place'||k==='total_usd'||k==='per_night_usd')}render()}));
+render();
+
+const arch=(DATA&&DATA.archive)||[];
+if(arch.length){document.getElementById('arch').innerHTML=arch.map(w=>`<div class="wk"><h3>Week of ${esc(day(w.run_date))}</h3><ol>${w.top.map(r=>`<li>${esc(r.place)}, ${esc(day(r.depart_date))}: ${esc(usd(r.total_usd))}</li>`).join('')}</ol></div>`).join('');}
+}
+</script>
+</body>
+</html>

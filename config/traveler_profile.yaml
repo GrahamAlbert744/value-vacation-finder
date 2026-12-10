@@ -21,6 +21,9 @@ party_size:
 trip_length:
   min_days: 7
   max_days: 21
+  short_trip:        # Quebec, Newfoundland, NYC (tier: short in targets.yaml)
+    min_days: 3
+    max_days: 5
 
 currency:
   default: USD
@@ -36,4 +39,4 @@ travel_style:
   prefer_safe_destinations: true
   avoid_high_conflict_or_advisory_risk: true
 
-manual_update_only: true
+update_schedule: weekly, Sunday morning (scheduled task running prompts/weekly_scan.md)

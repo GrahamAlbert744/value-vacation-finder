@@ -5,6 +5,5 @@ As of 2026-12-09. Data files the pipeline reads and writes. Mostly gitignored; i
 **ccds role:** data/ (raw, interim, processed, external).
 
 **Contents:**
-- `run_manifests/`
 - `runs/`
 - `site/`

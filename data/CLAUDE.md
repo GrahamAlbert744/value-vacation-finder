@@ -7,4 +7,4 @@ Rules for files in this folder. The repo's root `CLAUDE.md` still applies; see `
 - Don't commit data unless it is a small, stable, anonymized reference or test fixture.
 - Never write personal data (owner names, account IDs) anywhere that is committed.
 - Missing or bad values are flagged, never filled with guesses.
-- Every capture has a search-run ID and a manifest in `run_manifests/`.
+- `runs/` holds one raw JSON + scored CSV per weekly scan; `history.csv` is the price history. All gitignored (public repo).

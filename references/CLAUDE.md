@@ -4,4 +4,4 @@ Rules for files in this folder. The repo's root `CLAUDE.md` still applies; see `
 
 - These files describe data and sources; keep them in step with the code that uses them.
 - Record where each source came from and when it was checked.
-- `sample_candidates/` and `sample_processed/` are committed fixtures.
+- `connectors.md` is the connector inventory; `artifact.md` holds the Artifact slug and last version.

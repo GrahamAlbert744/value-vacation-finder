@@ -5,7 +5,5 @@ As of 2026-12-09. Data dictionaries, source catalogs, manuals and other explanat
 **ccds role:** references/.
 
 **Contents:**
+- `artifact.md`
 - `connectors.md`
-- `project_full_instructions.md`
-- `sample_candidates/`
-- `sample_processed/`

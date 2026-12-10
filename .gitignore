@@ -15,6 +15,10 @@ data/raw/
 data/interim/
 data/processed/
 data/external/
+# Weekly scan output: travel dates and plans, and this repo is public
+data/runs/
+data/history.csv
+data/site/
 
 # Reports that may contain private travel details
 reports/final_reports/

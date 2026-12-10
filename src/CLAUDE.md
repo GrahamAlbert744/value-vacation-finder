@@ -6,4 +6,4 @@ Rules for files in this folder. The repo's root `CLAUDE.md` still applies; see `
 - Resolve paths from the project root in the config module, never from the current directory.
 - Every change to logic here comes with a test in `tests/`.
 - Keep functions short and single-purpose (reconsider anything over ~40 lines).
-- The package is `src/value_vacation_finder/`; `tests/conftest.py` puts `src/` on the path.
+- The package is `src/value_vacation_finder/`; only `benchmarking/fair_value.py` is live (the scoring script imports it).

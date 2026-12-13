@@ -14,7 +14,10 @@ If it prints `skip`, stop here and report "Not the monthly scan day." A run star
 skips this step when the person who started it says so.
 
 ## 1. Set up the run
-- Run date = today (local date). Run ID = `vvf_<YYYYMMDD>`.
+- Run date = today (local date). Run ID = `vvf_<YYYYMMDD>`, file
+  `data/runs/<YYYY-MM-DD>_raw.json`. If that file already exists from an earlier run today,
+  use the next free letter instead (`vvf_<YYYYMMDD>b` and `<YYYY-MM-DD>b_raw.json`, then
+  `c`...). A reused run ID would replace the earlier run's rows in `data/history.csv`.
 - Read `config/targets.yaml` (places and `trip_types`) and `config/traveler_profile.yaml`.
 - Pick the places, using only `active: true` entries:
   - **Every place whose trip type has `every_run: true`** (Anjali's list: `family_atlantic`,

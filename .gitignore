@@ -19,6 +19,8 @@ data/external/
 data/runs/
 data/history.csv
 data/site/
+data/preview/
+data/run_now.txt
 
 # Reports that may contain private travel details
 reports/final_reports/

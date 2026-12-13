@@ -3,7 +3,10 @@
 - Slug: `c5513f70-973c-41d7-8326-567e710c0cc7`
 - URL: https://claude.ai/artifact/RNCr7NgNPb9MvYvSo4BPBk
 - Read mode: owner (private). If Graham shares it later, republishes must pass `shared_live`.
-- Last published version: `1796869492-3151` (2026-12-09, dry run: Lisbon, Bangkok, Quebec City)
+- Last published version: `1797173631-08b4` (2026-12-13, weekly scan vvf_20261213: 20 rows, 12 priced)
+- Previous: `1796869492-3151` (2026-12-09, dry run: Lisbon, Bangkok, Quebec City)
+- Note 2026-12-13: the scheduled task could not attach data/site/index.html with publish_files
+  (folder not shared with the session), so it fell back to publish_version with the file's content.
 
 Republish: `publish_files` with slug, base_version = the last version above,
 files = [{as: index.html, path: <repo>/data/site/index.html}]. Then update this file.

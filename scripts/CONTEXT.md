@@ -9,4 +9,5 @@ As of 2026-12-09. Runnable entry points and saved one-off scripts.
 - `2026-12-09_refresh_context_files.sh`
 - `2026-12-09_score_weekly_scan.py`
 - `2026-12-13_is_scan_day.py`
+- `2026-12-13_preview_page.py`
 - `README.md`

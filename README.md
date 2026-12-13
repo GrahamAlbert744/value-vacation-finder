@@ -13,18 +13,21 @@
 - **Data:** Expedia (flights, hotels) and Tripadvisor (value-sorted hotels, reviews), both
   connected. SlickTrip, Booking.com, Brek and Viator are to connect. Google Calendar for
   open dates.
-- **Artifact + audience:** "Vacation value list", a private Artifact refreshed every
-  Sunday, for Graham and Anjali.
-- **Status:** active (2026-12-09). Rebuilt as a weekly connector routine. The old manual
-  pipeline is in `archive/`.
+- **Artifact + audience:** "Vacation value list", a private Artifact refreshed once a month
+  (the Friday nearest the month's end), for Graham and Anjali.
+- **Status:** active (2026-12-13). Monthly connector routine organized around Anjali's four
+  trip types; rebuilt from the weekly routine of 2026-12-09. The old manual pipeline is in
+  `archive/`.
 - **Tools this teaches:** travel connectors with filters; adding registry connectors; a
   scheduled task (routine); republishing one stable Artifact.
 - Method: [../standards/research-lifecycle.md](../standards/research-lifecycle.md)
 
 ## What it does
-Every Sunday morning a scheduled routine searches about 10 target places
-(`config/targets.yaml`) for 2 date windows each, 2–9 months ahead. It prices flights from
-BOS plus good-value lodging (Quebec trips are lodging only). Each total is compared with
+Once a month, on the Friday nearest the month's end, a scheduled routine searches every
+place on Anjali's list (`config/targets.yaml`: Atlantic Canada with our child, long Southeast
+Asia trips, cross-country skiing, Caribbean / Central America all-inclusives with parents)
+for 2 in-season date windows each, plus 6 rotating places from the earlier list. It prices
+flights from BOS for the whole party plus good-value lodging (Quebec trips are lodging only). Each total is compared with
 that place's price history, and the routine publishes a ranked list with booking links for
 human review. It never books anything.
 

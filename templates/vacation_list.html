@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vacation value list</title>
-<meta name="claude:search" content="A weekly ranked list of vacation trips, each pairing a round-trip flight with good-value lodging and comparing its total cost with similar trips and with its own price history. It looks like an airport departures board on top, followed by a sortable, filterable table with booking links and an archive of earlier weeks. Also known as a travel deal tracker or trip value screener.">
+<meta name="claude:search" content="A monthly ranked list, grouped by trip type (with a child in Atlantic Canada, long Southeast Asia trips, cross-country skiing, all-inclusives with parents), of vacation trips, each pairing a round-trip flight with good-value lodging and comparing its total cost with similar trips and with its own price history. It looks like an airport departures board on top, followed by a sortable, filterable table with booking links and an archive of earlier weeks. Also known as a travel deal tracker or trip value screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a weekly travel shortlist two people read over Sunday coffee
+/* VOICE everyday: a monthly travel shortlist two people read over a Friday-evening coffee
    IDEA an airport departures board, its rows ordered by value instead of time
-   PICTURE the board itself: the top five trips as large board rows on a cobalt field
+   PICTURE the board itself: the top trips of each trip type as large board rows on a cobalt field
    COLOUR white ground, cobalt #1446a0 board, tangerine #ff6b2c for the best value, one grey
    TYPE Archivo wide 800 for places and prices + Archivo for text
    LAYOUT title and run line across the top, board full width, then filters + table, archive, method */
@@ -35,6 +35,10 @@ h2{font-size:24px;line-height:1.15;font-stretch:112%;font-weight:800;margin:0 0 
 .tag{display:inline-block;padding:4px 10px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,#fff 16%,transparent)}
 .tag.hot{background:var(--hot);color:#1a0d05}
 .empty{padding:28px 4px;color:var(--boardmute)}
+.grp{margin-bottom:clamp(20px,3vw,36px)}.grp:last-child{margin-bottom:0}
+.grp h2{color:var(--boardink);margin:0 0 2px}
+.grp .gsub{color:var(--boardmute);font-size:14px;margin:0 0 6px}
+.grp .empty{padding:12px 4px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 select,button{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
 button{cursor:pointer}
@@ -66,12 +70,12 @@ a{color:inherit;text-underline-offset:3px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Best-value trips this week</h1>
-  <p class="lede" id="runline">Flights from Boston for 2 adults plus lodging rated 4.0 or better, ranked by value. Decision support only: nothing is booked.</p>
+  <h1>Best-value trips this month</h1>
+  <p class="lede" id="runline">Flights from Boston plus lodging rated 4.0 or better, ranked by value within each trip type. Decision support only: nothing is booked.</p>
 </div></header>
 
-<section class="band board" aria-label="Top five trips"><div class="wrap">
-  <div class="brd" id="board"><div class="empty">No scan has run yet.</div></div>
+<section class="band board" aria-label="Top trips by trip type"><div class="wrap">
+  <div id="board"><div class="empty">No scan has run yet.</div></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -79,8 +83,8 @@ a{color:inherit;text-underline-offset:3px}
   <div class="ctl">
     <label for="fRegion" class="count">Region</label>
     <select id="fRegion"><option value="">All regions</option></select>
-    <label for="fTier" class="count">Trip type</label>
-    <select id="fTier"><option value="">All</option><option value="primary">Long trips</option><option value="short">Short trips</option><option value="later">Africa (later)</option></select>
+    <label for="fType" class="count">Trip type</label>
+    <select id="fType"><option value="">All trip types</option></select>
     <span class="count" id="count"></span>
   </div>
   <div class="scroll">
@@ -97,16 +101,17 @@ a{color:inherit;text-underline-offset:3px}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Earlier weeks</h2>
-  <div class="arch" id="arch"><p class="count">The archive starts after the second weekly run.</p></div>
+  <h2>Earlier runs</h2>
+  <div class="arch" id="arch"><p class="count">The archive starts after the second run.</p></div>
 </div></section>
 
 <section class="band method"><div class="wrap">
   <h2>How value is judged</h2>
   <ul>
-    <li><b>Total</b> = round-trip flight for 2 (none for Quebec drives) + the whole lodging stay. Prices come straight from the Expedia and Tripadvisor connectors on the run date. Prices change, so check the booking link.</li>
-    <li><b>Below usual</b> compares the total with the median of earlier weekly runs for the same place and trip length. It needs at least 3 earlier runs; 8 or more counts as high confidence.</li>
-    <li>Until then, <b>vs similar trips</b> compares the cost per night with other trips in the same region this week. It is weaker evidence, so it counts half in the ranking.</li>
+    <li><b>Total</b> = round-trip flights for everyone in the party (none for Quebec drives) + the whole lodging stay. The party depends on the trip type: 2 adults, 2 adults and our child, or 4 adults in 2 rooms for the all-inclusives with parents. Rental cars and trains from the airport are not included. Prices come straight from the Expedia and Tripadvisor connectors on the run date. Prices change, so check the booking link.</li>
+    <li><b>Below usual</b> compares the total with the median of earlier monthly runs for the same place, trip length and party. It needs at least 3 earlier runs; 8 or more counts as high confidence.</li>
+    <li>Until then, <b>vs similar trips</b> compares the cost per night with the other trips of the same type this month. It is weaker evidence, so it counts half in the ranking.</li>
+    <li>Anjali's four trip types are checked every month. The earlier list (Europe cities, other Southeast Asia, short trips) rotates a few places each month.</li>
     <li>Rows a connector failed to price stay in the table, marked, and are never filled with estimates.</li>
   </ul>
 </div></section>
@@ -127,31 +132,43 @@ const valueText=r=>{
 const rows=(DATA&&DATA.rows)||[];
 const runline=document.getElementById('runline');
 if(DATA){const priced=rows.filter(r=>r.total_usd!=null&&r.total_usd!=='').length;
-  runline.textContent=`Scan of ${day(DATA.run_date)} (${DATA.run_id}): ${priced} of ${rows.length} trips priced. Flights from Boston for 2 adults plus lodging rated 4.0 or better, ranked by value. Nothing is booked.`;}
+  runline.textContent=`Scan of ${day(DATA.run_date)} (${DATA.run_id}): ${priced} of ${rows.length} trips priced. Flights from Boston plus lodging rated 4.0 or better, ranked by value within each trip type. Nothing is booked.`;}
 
 const board=document.getElementById('board');
 const has=v=>v!=null&&v!=='';
-let top=rows.filter(r=>has(r.rank)).slice(0,5);
-if(!top.length)top=rows.filter(r=>has(r.per_night_usd)).sort((a,b)=>a.per_night_usd-b.per_night_usd).slice(0,5);
-if(top.length){board.innerHTML=top.map((r,i)=>{const v=valueText(r);return `<div class="row${i===0?' top':''}">
-  <div class="rk">${esc(has(r.rank)?r.rank:i+1)}</div>
-  <div><div class="pl">${esc(r.place)}</div><div class="sub">${esc(r.region)}</div></div>
+const types=(DATA&&DATA.trip_types)||[];
+const typeLabel=k=>(types.find(t=>t.key===k)||{}).label||k||'Other trips';
+const boardRows=list=>list.map((r,i)=>{const v=valueText(r);return `<div class="row${i===0?' top':''}">
+  <div class="rk">${i+1}</div>
+  <div><div class="pl">${esc(r.place)}</div><div class="sub">${esc(r.party||'2 adults')}</div></div>
   <div class="dt"><div>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}</div><div class="sub">${esc(r.nights)} nights · ${esc(r.lodging_name)}</div></div>
   <div class="tg"><span class="tag${v.up?' hot':''}">${esc(v.t)}</span></div>
-  <div class="px">${esc(usd(r.total_usd))}</div></div>`}).join('');}
+  <div class="px">${esc(usd(r.total_usd))}</div></div>`}).join('');
+const topOf=list=>{const ranked=list.filter(r=>has(r.rank)).sort((a,b)=>a.rank-b.rank);
+  return(ranked.length?ranked:list.filter(r=>has(r.per_night_usd)).sort((a,b)=>a.per_night_usd-b.per_night_usd)).slice(0,3)};
+// One board section per trip type checked every month (Anjali's list), then one for the rotating list.
+const groups=[];
+types.filter(t=>t.every_run).forEach(t=>{const list=rows.filter(r=>r.trip_type===t.key);if(list.length)groups.push({label:t.label,list})});
+const everyKeys=new Set(types.filter(t=>t.every_run).map(t=>t.key));
+const rest=rows.filter(r=>!everyKeys.has(r.trip_type));
+if(rest.length)groups.push({label:groups.length?'Also checked this month (rotating list)':'Top trips',list:rest});
+if(groups.length){board.innerHTML=groups.map(g=>{const top=topOf(g.list);const priced=g.list.filter(r=>has(r.total_usd)).length;
+  return `<div class="grp"><h2>${esc(g.label)}</h2><p class="gsub">${priced} of ${g.list.length} trips priced</p>
+  <div class="brd">${top.length?boardRows(top):'<div class="empty">No trip passed the rules this month; see the notes in the table below.</div>'}</div></div>`}).join('');}
 
-const fRegion=document.getElementById('fRegion'),fTier=document.getElementById('fTier');
+const fRegion=document.getElementById('fRegion'),fTier=document.getElementById('fType');
 [...new Set(rows.map(r=>r.region))].sort().forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;fRegion.appendChild(o)});
+[...new Set(rows.map(r=>r.trip_type||''))].forEach(k=>{const o=document.createElement('option');o.value=k||'_none';o.textContent=k?typeLabel(k):'Other trips';fTier.appendChild(o)});
 let sortKey='rank',asc=true;
 try{const s=JSON.parse(localStorage.getItem('vvf_filters')||'{}');if(s.region)fRegion.value=s.region;if(s.tier)fTier.value=s.tier}catch(e){}
 const cmp=(a,b)=>{const x=a[sortKey],y=b[sortKey];const ex=x==null||x==='',ey=y==null||y==='';if(ex||ey)return ex-ey;const nx=+x,ny=+y;const d=isNaN(nx)||isNaN(ny)?String(x).localeCompare(String(y)):nx-ny;return asc?d:-d};
 const render=()=>{
-  const list=rows.filter(r=>(!fRegion.value||r.region===fRegion.value)&&(!fTier.value||r.tier===fTier.value)).sort(cmp);
+  const list=rows.filter(r=>(!fRegion.value||r.region===fRegion.value)&&(!fTier.value||(r.trip_type||'_none')===fTier.value)).sort(cmp);
   document.getElementById('count').textContent=`${list.length} trip${list.length===1?'':'s'}`;
   document.getElementById('tb').innerHTML=list.length?list.map(r=>{const v=valueText(r);const priced=r.total_usd!=null&&r.total_usd!=='';
     return `<tr>
     <td class="n" data-l="Rank">${esc(r.rank)}</td>
-    <td data-l="Trip"><b>${esc(r.place)}</b><small>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}, ${esc(r.nights)} nights</small></td>
+    <td data-l="Trip"><b>${esc(r.place)}</b><small>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}, ${esc(r.nights)} nights · ${esc(r.party||'2 adults')}</small></td>
     <td data-l="Flight">${r.flight_usd!=null&&r.flight_usd!==''?link(r.flight_link,usd(r.flight_usd))+`<small>${esc(r.flight_summary)}</small>`:'<small>drive, no flight</small>'}</td>
     <td data-l="Lodging">${r.lodging_total_usd!=null&&r.lodging_total_usd!==''?link(r.lodging_link,usd(r.lodging_total_usd))+`<small>${esc(r.lodging_name)}${r.lodging_rating?' · '+esc(r.lodging_rating)+'/5':''} · ${esc(r.lodging_source)}</small>`:''}</td>
     <td class="n" data-l="Total">${priced?`<b>${esc(usd(r.total_usd))}</b>`:`<span class="fail">${esc(r.status)}</span>`}</td>
@@ -164,7 +181,7 @@ document.querySelectorAll('th button').forEach(b=>b.addEventListener('click',()=
 render();
 
 const arch=(DATA&&DATA.archive)||[];
-if(arch.length){document.getElementById('arch').innerHTML=arch.map(w=>`<div class="wk"><h3>Week of ${esc(day(w.run_date))}</h3><ol>${w.top.map(r=>`<li>${esc(r.place)}, ${esc(day(r.depart_date))}: ${esc(usd(r.total_usd))}</li>`).join('')}</ol></div>`).join('');}
+if(arch.length){document.getElementById('arch').innerHTML=arch.map(w=>`<div class="wk"><h3>Run of ${esc(day(w.run_date))}</h3><ol>${w.top.map(r=>`<li>${esc(r.place)}, ${esc(day(r.depart_date))}: ${esc(usd(r.total_usd))}</li>`).join('')}</ol></div>`).join('');}
 }
 </script>
 </body>

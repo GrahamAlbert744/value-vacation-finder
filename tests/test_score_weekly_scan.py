@@ -44,6 +44,26 @@ def test_history_comparison_needs_three_runs_and_ranks_first():
     assert lisbon["rank"] == 1
 
 
+def test_peers_are_grouped_by_trip_type_not_region():
+    ski = row("Oslo", "Scandinavia", 1000.0, 400.0, nights=10)
+    ski2 = row("Åre", "Scandinavia", 1000.0, 1000.0, nights=10)
+    other = row("Oberstdorf", "Germany", 1000.0, 2000.0, nights=10)
+    for r in (ski, ski2, other):
+        r["trip_type"] = "active_ski"
+    out = sws.score([ski, ski2, other], [])
+    # All three are one peer group, so the lone German row still gets a comparison.
+    assert next(r for r in out if r["place"] == "Oberstdorf")["vs_peers_pct"] is not None
+
+
+def test_history_ignores_runs_for_a_different_party():
+    history = [hist("Punta Cana", t, f"vvf_{i}") for i, t in enumerate([2000, 2100, 1900])]  # 2 adults
+    r = row("Punta Cana", "Caribbean", 3000.0, 3000.0)
+    r["party"] = "4 adults, 2 rooms"
+    out = sws.score([r], history)
+    assert out[0]["n_prior_runs"] == 0
+    assert out[0]["value_label"] == "no_history_yet_low_confidence"
+
+
 def test_peer_comparison_counts_half():
     rows = [row("A", "Southeast Asia", 1000.0, 400.0, nights=10),
             row("B", "Southeast Asia", 1000.0, 1000.0, nights=10)]

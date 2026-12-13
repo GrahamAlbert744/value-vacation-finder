@@ -1,24 +1,32 @@
 # Value Vacation Finder
 
-A weekly, connector-driven scan for best-value vacations for Graham and Anjali (2 adults,
-from Boston). Decision support only: **never books, pays or holds anything.**
+A monthly, connector-driven scan for best-value vacations for Graham and Anjali (from
+Boston; some trips add their child or one set of parents). Decision support only:
+**never books, pays or holds anything.**
 
 - **Why it exists:** `intent.md` (read it first)
 - **Purpose card and hypotheses:** top of `README.md`
 - **Method:** `../standards/research-lifecycle.md`
 
-## How the weekly scan works
-1. `config/targets.yaml` lists the places, in tiers (primary / short / later). Each week's
-   run covers about 8 primary places (rotating) and 2 short trips, with 2 date windows each,
-   2–9 months ahead.
-2. `prompts/weekly_scan.md` is the routine. It runs every Sunday morning as a local
-   scheduled task (desktop app, `scheduled-tasks` connector). To run it by hand, open a
-   session in this folder and say "run prompts/weekly_scan.md".
+## How the monthly scan works
+1. `config/targets.yaml` lists the places, each with a `trip_type`. The `trip_types` block
+   sets each type's party, look-ahead, season months and lodging filters. Anjali's four
+   types (2026-12-13) are scanned in full every month, 2 date windows per place:
+   `family_atlantic` (2 adults + child), `southeast_asia_long`, `active_ski` (cross-country),
+   `all_inclusive` (4 adults, 2 rooms). The earlier list (Europe cities, other Southeast Asia,
+   short trips) rotates 6 places a month, 1 window each.
+2. `prompts/monthly_scan.md` is the routine. The local scheduled task "Monthly vacation value
+   scan" fires every Friday at 8 AM; `scripts/2026-12-13_is_scan_day.py` lets it continue
+   only on the Friday nearest the last day of the month. To force a run, create
+   `data/run_now.txt` and press Run now on the task, or open a session here and say
+   "run prompts/monthly_scan.md, skip step 0".
 3. The connectors return prices, and Claude writes one JSON row per candidate to
    `data/runs/YYYY-MM-DD_raw.json`.
-4. `python scripts/2026-12-09_score_weekly_scan.py data/runs/<date>_raw.json` adds up the
-   totals and compares each one with that place's rolling median in `data/history.csv`. It
-   writes `data/runs/<date>.csv` and `data/runs/<date>_page.json`, and appends to the history.
+4. `python scripts/2026-12-09_score_weekly_scan.py data/runs/<date>_raw.json` (name kept from
+   the weekly era) adds up the totals, compares each with the same trip type this run and with
+   that place's history for the same party in `data/history.csv`, writes
+   `data/runs/<date>.csv`, updates the history (a re-run replaces its own rows) and renders
+   `data/site/index.html`.
 5. Claude republishes the stable Artifact **"Vacation value list"**. Its slug is in
    `references/artifact.md`, together with the base version from the last publish.
 
@@ -39,7 +47,7 @@ connectors that book or take payment (LetsFG, AUTONOMAD, Otto).
 ## Layout
 - `intent.md`, `README.md`, `CLAUDE.md`: purpose and orientation
 - `config/targets.yaml`: target places; `config/traveler_profile.yaml`: party, trip lengths, quality floor
-- `prompts/weekly_scan.md`: the routine prompt
+- `prompts/monthly_scan.md`: the routine prompt
 - `scripts/`: dated scripts (see `scripts/README.md`)
 - `src/value_vacation_finder/benchmarking/fair_value.py`: discount and label helpers, reused by the scoring script
 - `data/runs/`, `data/history.csv`: scan output (git-ignored, because the repo is public)
@@ -47,7 +55,7 @@ connectors that book or take payment (LetsFG, AUTONOMAD, Otto).
 - `archive/`: the earlier Phase 1–7 manual pipeline (prompts, docs, scripts, 150-city watchlist). History only.
 
 ## Rules
-- A candidate is valid only if its origin, destination, dates, travelers (2 adults),
+- A candidate is valid only if its origin, destination, dates, party (from its trip type),
   currency (USD) and run ID all match between the flight and the lodging.
 - Quality floor: lodging rated at least 4.0 / 5 and no basic economy. At most 1 stop, unless
   nonstop is unavailable or 1 stop is far worse.
@@ -56,7 +64,7 @@ connectors that book or take payment (LetsFG, AUTONOMAD, Otto).
 - Never invent a price. If a connector fails, record the failure in the row
   (`status: connector_failed`) and move on.
 - Never put personal data in URLs. Booking links come straight from connector results.
-- Use at most about 60 connector calls per weekly run.
+- Use at most about 110 connector calls per monthly run, Anjali's trip types first.
 
 ## Session routine (applies to all Research_Projects)
 - Save every script to `scripts/YYYY-MM-DD_<desc>.*` with a header, list it in

@@ -11,13 +11,17 @@ Outputs:  data/runs/<YYYY-MM-DD>.csv       (this run, scored and ranked)
           data/history.csv                 (this run appended; re-running a run ID replaces it)
           data/site/index.html             (the page to publish)
 Run:      python scripts/2026-12-09_score_weekly_scan.py data/runs/2026-12-13_raw.json
+Changed:  2026-12-13: rows carry `trip_type` and `party` (Anjali's trip types; runs are now
+          monthly). Peers are grouped by trip type, history is matched on party too, and the
+          page gets one section per trip type (labels from config/targets.yaml).
 
 Value logic (never invents a price):
   total_usd        = flight_usd (0 if no airfare needed) + lodging_total_usd (+ activities_usd if given)
   vs_peers_pct     = how far this trip's cost per night sits below the median cost per night of
-                     the same region and tier in this run (cross-sectional; usable from week 1)
-  vs_usual_pct     = how far the total sits below the median of earlier runs for the same place
-                     and trip length (time series; needs >= 3 earlier runs, else "no history yet")
+                     the same trip type in this run (rows without a trip type: same region and
+                     tier) (cross-sectional; usable from the first run)
+  vs_usual_pct     = how far the total sits below the median of earlier runs for the same place,
+                     trip length and party (time series; needs >= 3 earlier runs, else "no history yet")
   value_score      = vs_usual_pct when history exists, otherwise vs_peers_pct * 0.5
                      (peer comparisons are weaker evidence, so they count half)
 """
@@ -42,9 +46,12 @@ from value_vacation_finder.benchmarking.fair_value import (  # noqa: E402
 HISTORY = ROOT / "data" / "history.csv"
 TEMPLATE = ROOT / "templates" / "vacation_list.html"
 SITE = ROOT / "data" / "site" / "index.html"
+TARGETS = ROOT / "config" / "targets.yaml"
+DEFAULT_PARTY = "2 adults"  # rows written before 2026-12-13 have no party column
 
 FIELDS = [
-    "run_id", "run_date", "place", "tier", "region", "depart_date", "return_date", "nights",
+    "run_id", "run_date", "place", "trip_type", "party", "tier", "region",
+    "depart_date", "return_date", "nights",
     "status", "flight_usd", "flight_summary", "flight_link", "lodging_name", "lodging_rating",
     "lodging_total_usd", "lodging_source", "lodging_link", "activities_usd", "notes",
     "total_usd", "per_night_usd", "vs_peers_pct", "n_prior_runs", "usual_total_usd",
@@ -66,6 +73,27 @@ def load_history() -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def party_of(row: dict) -> str:
+    """Who the price covers, e.g. '2 adults' or '4 adults, 2 rooms'."""
+    return row.get("party") or DEFAULT_PARTY
+
+
+def peer_key(row: dict) -> tuple:
+    """Rows of one trip type are compared with each other; older rows fall back to region + tier."""
+    if row.get("trip_type"):
+        return ("trip_type", row["trip_type"])
+    return (row.get("region"), row.get("tier"))
+
+
+def load_trip_types() -> list[dict]:
+    """Trip types in config order, as [{key, label, every_run}] for the page."""
+    import yaml  # local import: the scoring logic and tests don't need PyYAML
+
+    cfg = yaml.safe_load(TARGETS.read_text(encoding="utf-8"))
+    return [{"key": k, "label": v.get("label", k), "every_run": bool(v.get("every_run"))}
+            for k, v in (cfg.get("trip_types") or {}).items()]
+
+
 def score(rows: list[dict], history: list[dict]) -> list[dict]:
     run_ids = {r["run_id"] for r in rows}
     prior = [h for h in history if h["run_id"] not in run_ids and h.get("total_usd")]
@@ -85,22 +113,23 @@ def score(rows: list[dict], history: list[dict]) -> list[dict]:
             if r.get("status", "ok") == "ok":
                 r["status"] = "incomplete"
 
-    # Cross-sectional: compare cost per night with peers in the same region and tier this run.
+    # Cross-sectional: compare cost per night with peers of the same trip type this run.
     groups: dict[tuple, list[float]] = {}
     for r in rows:
         if r["per_night_usd"] is not None:
-            groups.setdefault((r["region"], r["tier"]), []).append(r["per_night_usd"])
+            groups.setdefault(peer_key(r), []).append(r["per_night_usd"])
     for r in rows:
-        peers = groups.get((r["region"], r["tier"]), [])
+        peers = groups.get(peer_key(r), [])
         if r["per_night_usd"] is not None and len(peers) >= 2:
             r["vs_peers_pct"] = calculate_discount_pct(statistics.median(peers), r["per_night_usd"])
         else:
             r["vs_peers_pct"] = None
 
-    # Time series: compare with earlier runs for the same place and trip length.
+    # Time series: compare with earlier runs for the same place, trip length and party.
     for r in rows:
         past = [float(h["total_usd"]) for h in prior
-                if h["place"] == r["place"] and int(h["nights"]) == r["nights"]][-12:]
+                if h["place"] == r["place"] and int(h["nights"]) == r["nights"]
+                and party_of(h) == party_of(r)][-12:]
         r["n_prior_runs"] = len(past)
         r["usual_total_usd"] = round(statistics.median(past), 2) if past else None
         if r["total_usd"] is None:
@@ -144,7 +173,8 @@ def build_page(ranked: list[dict], history: list[dict]) -> None:
         {"run_date": d, "top": sorted(v, key=lambda h: int(h["rank"]))[:3]}
         for d, v in sorted(archive.items(), reverse=True)
     ]
-    data = {"run_id": this_run, "run_date": ranked[0]["run_date"], "rows": ranked, "archive": past_weeks}
+    data = {"run_id": this_run, "run_date": ranked[0]["run_date"], "rows": ranked,
+            "archive": past_weeks, "trip_types": load_trip_types()}
     blob = json.dumps(data, default=str).replace("</", "<\\/")
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", blob)
     SITE.parent.mkdir(parents=True, exist_ok=True)

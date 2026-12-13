@@ -5,4 +5,4 @@ As of 2026-12-09. Numbered, versioned prompts for connector pulls and workflow s
 **ccds role:** none (project addition: versioned prompt library).
 
 **Contents:**
-- `weekly_scan.md`
+- `monthly_scan.md` (was `weekly_scan.md` until 2026-12-13)

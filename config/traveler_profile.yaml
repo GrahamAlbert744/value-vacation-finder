@@ -14,14 +14,21 @@ travelers:
     citizenship: USA
     passport_country: USA
 
-party_size:
+party_size:          # the default party; each trip type in targets.yaml sets its own
   adults: 2
   children: 0
+
+# Who travels, by trip type (2026-12-13, from Anjali's list). targets.yaml `trip_types`
+# holds the search parameters; keep the two in step.
+parties:
+  couple: { adults: 2, children_ages: [], rooms: 1 }
+  family: { adults: 2, children_ages: [3], rooms: 1 }       # child is 2 or older (own seat); age 3 is a placeholder until Graham confirms
+  with_parents: { adults: 4, children_ages: [], rooms: 2 }  # Graham, Anjali and one set of parents (all-inclusives)
 
 trip_length:
   min_days: 7
   max_days: 21
-  short_trip:        # Quebec, Newfoundland, NYC (tier: short in targets.yaml)
+  short_trip:        # Quebec, Newfoundland, NYC (trip_type: short_trip in targets.yaml)
     min_days: 3
     max_days: 5
 
@@ -39,4 +46,4 @@ travel_style:
   prefer_safe_destinations: true
   avoid_high_conflict_or_advisory_risk: true
 
-update_schedule: weekly, Sunday morning (scheduled task running prompts/weekly_scan.md)
+update_schedule: monthly, on the Friday nearest the last day of the month (scheduled task runs every Friday; scripts/2026-12-13_is_scan_day.py decides; routine is prompts/monthly_scan.md)

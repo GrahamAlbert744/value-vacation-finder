@@ -7,7 +7,7 @@ Format: date / decision / reason / alternatives / implications / follow-up.
 - **Decision:** Organize `config/targets.yaml` by `trip_type`. Anjali's four types are
   scanned in full every month with 2 in-season date windows per place:
   - `family_atlantic`: Halifax, Prince Edward Island, Gros Morne, Cape Breton. 2 adults and
-    their child (2 or older, own seat; age 3 is a placeholder), flying.
+    their child (priced as age 3 with own seat; Graham confirmed), flying.
   - `southeast_asia_long`: Singapore, Kota Kinabalu and Kuching (Borneo), Hanoi, Da Nang,
     Ho Chi Minh City.
   - `active_ski`: cross-country skiing in Oslo, Lillehammer/Sjusjøen, Åre, Levi, Oberstdorf
@@ -31,5 +31,5 @@ Format: date / decision / reason / alternatives / implications / follow-up.
     ski towns).
   - With a run only once a month, a place needs about 3 months of runs before it can be
     labelled "undervalued".
-- **Follow-up:** confirm the child's age. Check after the first run that Tripadvisor prices
+- **Follow-up:** child's age confirmed as 3 (2026-12-13). Check after the first run that Tripadvisor prices
   cover both rooms for the all-inclusives.

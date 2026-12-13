@@ -22,7 +22,7 @@ trip_types:
   family_atlantic:
     label: "With our child: Atlantic Canada"
     every_run: true
-    party: { adults: 2, children_ages: [3], rooms: 1 }   # child age is a placeholder; see traveler_profile.yaml
+    party: { adults: 2, children_ages: [3], rooms: 1 }   # child priced as age 3 (confirmed 2026-12-13)
     horizon_months: { min: 2, max: 9 }
     season_months: [6, 7, 8, 9]
     lodging: { min_rating: 4.0, amenities: [], hotel_types: [] }

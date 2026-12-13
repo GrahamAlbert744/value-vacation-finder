@@ -22,7 +22,7 @@ party_size:          # the default party; each trip type in targets.yaml sets it
 # holds the search parameters; keep the two in step.
 parties:
   couple: { adults: 2, children_ages: [], rooms: 1 }
-  family: { adults: 2, children_ages: [3], rooms: 1 }       # child is 2 or older (own seat); age 3 is a placeholder until Graham confirms
+  family: { adults: 2, children_ages: [3], rooms: 1 }       # child priced as age 3, own seat (Graham confirmed 2026-12-13)
   with_parents: { adults: 4, children_ages: [], rooms: 2 }  # Graham, Anjali and one set of parents (all-inclusives)
 
 trip_length:

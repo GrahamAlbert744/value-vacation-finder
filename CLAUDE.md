@@ -58,8 +58,8 @@ connectors that book or take payment (LetsFG, AUTONOMAD, Otto).
 - A candidate is valid only if its origin, destination, dates, party (from its trip type),
   currency (USD) and run ID all match between the flight and the lodging.
 - Quality floor: lodging rated at least 4.0 / 5 and no basic economy. At most 1 stop, unless
-  nonstop is unavailable or 1 stop is far worse. Exception (Decision 002): a trip type with
-  `flights.basic_fare_with_bag_fee: true` (Atlantic Canada) may use a basic fare when the
+  nonstop is unavailable or 1 stop is far worse. Exception (Decisions 002, 003): a trip type with
+  `flights.basic_fare_with_bag_fee: true` (Atlantic Canada, all-inclusives) may use a basic fare when the
   connector lists its bag fee, which is added to the price.
 - Don't call a trip "undervalued" until its place has 3 or more past runs. Before then the
   label is `low confidence` and the row shows only the raw total.

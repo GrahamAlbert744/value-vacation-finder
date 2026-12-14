@@ -3,7 +3,7 @@
 - Slug: `c5513f70-973c-41d7-8326-567e710c0cc7`
 - URL: https://claude.ai/artifact/RNCr7NgNPb9MvYvSo4BPBk
 - Read mode: owner (private). If Graham shares it later, republishes must pass `shared_live`.
-- Last published version: `1797212502-ff27` (2026-12-13, monthly scan vvf_20261213b re-scored after the 6 Atlantic Canada rows were re-priced with bag fees under Decision 002: 50 rows, 37 priced)
+- Last published version: `1797213521-bb64` (2026-12-13, monthly scan vvf_20261213b re-scored after 4 all-inclusive rows were re-priced with bag fees under Decision 003: 50 rows, 41 priced)
 - Previous: `1797173631-08b4` (2026-12-13, weekly scan vvf_20261213: 20 rows, 12 priced)
 - Earlier: `1796869492-3151` (2026-12-09, dry run: Lisbon, Bangkok, Quebec City)
 - Note 2026-12-13: the scheduled task could not attach data/site/index.html with publish_files

@@ -64,7 +64,7 @@ For each place × window:
    (airline, via, durations, fare name). Expedia returns no per-itinerary booking link, so
    leave `flight_link` empty and never construct one.
    - **Basic fares with a bag fee** (only when the trip type has
-     `flights.basic_fare_with_bag_fee: true`; Decision 002): if no non-basic fare passes,
+     `flights.basic_fare_with_bag_fee: true`; Decisions 002, 003): if no non-basic fare passes,
      take the cheapest reasonable basic fare **whose `baggage_fees` list a FIRST_BAG fee**.
      Set `"fare_basic": true` and
      `"bag_fee_usd"` = `flights.checked_bags` × that FIRST_BAG fee × 2 (each way; the

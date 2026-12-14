@@ -51,6 +51,9 @@ trip_types:
     horizon_months: { min: 2, max: 8 }
     season_months: [1, 2, 3, 4, 5, 11, 12]    # dry season, outside peak hurricane months
     lodging: { min_rating: 4.0, amenities: [], hotel_types: [ALL_INCLUSIVE_RESORT] }
+    # Decision 003 (2026-12-13): Caribbean routes from BOS are mostly basic fares too.
+    # Same rule as family_atlantic; 4 bags = one checked bag per adult.
+    flights: { basic_fare_with_bag_fee: true, checked_bags: 4 }
   europe_city:
     label: "Europe city trip"
     every_run: false

@@ -3,6 +3,19 @@
 Changes that alter what the scan searches or how results are judged. Newest first.
 Format: date / decision / reason / alternatives / implications / follow-up.
 
+## Decision 003: basic fares plus bag fee for the all-inclusives too (2026-12-13)
+- **Decision:** Turn `basic_fare_with_bag_fee` on for `all_inclusive`, with
+  `checked_bags: 4` (one checked bag per adult, charged each way). The rest of the
+  Decision 002 rule is unchanged, including the 6-hour layover limit.
+- **Reason:** In the first monthly run, Cancún (both windows), Punta Cana (both) and
+  Montego Bay (May) had no valid flight. The cheap fares from Boston were United, American
+  and Delta basic economy or Air Canada / Aeromexico BASIC. Graham asked for the same rule.
+- **Alternatives:** keep excluding basic fares (those places stay unpriced, or are priced
+  only through a JetBlue retry that often has very long layovers).
+- **Implications:** all-inclusive flight prices can now include bag fees; rows priced
+  before this (JetBlue retries) are left as they are, since a non-basic fare passed.
+- **Follow-up:** none.
+
 ## Decision 002: basic fares plus bag fee for Atlantic Canada (2026-12-13)
 - **Decision:** For `family_atlantic` only, accept a basic fare with no carry-on when the
   connector lists its checked-bag fee. The flight price then adds 2 checked bags × the
@@ -19,8 +32,7 @@ Format: date / decision / reason / alternatives / implications / follow-up.
     direction, so the higher reading is used, and a basic fare never looks cheaper than it is.
   - A seat-choice fee (also extra on basic fares) is not added.
   - The other trip types still exclude basic fares.
-- **Follow-up:** if Cancún or Punta Cana keep failing on basic fares, consider turning
-  `basic_fare_with_bag_fee` on for `all_inclusive` too.
+- **Follow-up:** done the same day for `all_inclusive` (Decision 003).
 
 ## Decision 001: monthly scan around Anjali's four trip types (2026-12-13)
 - **Decision:** Organize `config/targets.yaml` by `trip_type`. Anjali's four types are

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vacation value list</title>
-<meta name="claude:search" content="A monthly, interactive list of vacation trips from Boston, grouped by trip type (with a child in Atlantic Canada, long Southeast Asia trips, cross-country skiing, all-inclusives with parents). Pick a trip type, see each place's priced dates as dots on a price strip, switch between whole-party, per-person and per-night prices, set a budget, star trips to compare, and sort the full table. Looks like an airport departures board. Also known as a travel deal tracker or trip value screener.">
+<meta name="claude:search" content="A monthly, interactive list of vacation trips from Boston, grouped by trip type (with a child in Atlantic Canada, long Southeast Asia trips, cross-country skiing, all-inclusives with parents). Pick a trip type, see each place's priced dates as dots on a price strip, switch between whole-party, per-person and per-night prices (bag fees included where a fare charges them), set a budget, star trips to compare, and sort the full table. Looks like an airport departures board. Also known as a travel deal tracker or trip value screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -156,7 +156,7 @@ a{color:inherit;text-underline-offset:3px}
 <section class="band method"><div class="wrap">
   <h2>How value is judged</h2>
   <ul>
-    <li><b>Price</b> = round-trip flights for everyone in the party (none for Quebec drives) + the whole lodging stay. The party depends on the trip type: 2 adults, 2 adults and our child, or 4 adults in 2 rooms for the all-inclusives with parents. <b>Per person</b> divides by the people in the party, so trips with different parties can be compared. Rental cars and trains from the airport are not included. Prices come straight from the Expedia and Tripadvisor connectors on the run date; check the booking link, because prices change.</li>
+    <li><b>Price</b> = round-trip flights for everyone in the party (none for Quebec drives) + the whole lodging stay. The party depends on the trip type: 2 adults, 2 adults and our child, or 4 adults in 2 rooms for the all-inclusives with parents. <b>Per person</b> divides by the people in the party, so trips with different parties can be compared. Rental cars and trains from the airport are not included. Where only a basic fare (no carry-on) exists, as on Air Canada to Atlantic Canada, its checked-bag fee from the connector is added: 2 bags, charged each way. Prices come straight from the Expedia and Tripadvisor connectors on the run date; check the booking link, because prices change.</li>
     <li><b>Below usual</b> compares the total with the median of earlier monthly runs for the same place, trip length and party. It needs at least 3 earlier runs; 8 or more counts as high confidence.</li>
     <li>Until then, <b>vs similar trips</b> compares the cost per night with the other trips of the same type this month. It is weaker evidence, so it counts half in the ranking.</li>
     <li>Anjali's four trip types are checked every month. The earlier list (Europe cities, other Southeast Asia, short trips) rotates a few places each month.</li>
@@ -250,7 +250,7 @@ const drawTable=()=>{
     <td data-l="Star"><button class="star" data-id="${esc(r.id)}" aria-pressed="${on}" aria-label="Star ${esc(r.place)} ${esc(day(r.depart_date))}">${on?'★':'☆'}</button></td>
     <td class="n" data-l="Rank">${esc(r.rank)}</td>
     <td data-l="Trip"><b>${esc(r.place)}</b><small>${esc(day(r.depart_date))} to ${esc(day(r.return_date))}, ${esc(r.nights)} nights · ${esc(r.party||'2 adults')}</small><small>${esc(typeLabel(r.trip_type))}</small></td>
-    <td data-l="Flight">${has(r.flight_usd)?link(r.flight_link,usd(r.flight_usd))+`<small>${esc(r.flight_summary)}</small>`:(String(r.needs_airfare)==='false'||(r.priced&&!has(r.flight_usd))?'<small>drive, no flight</small>':'')}</td>
+    <td data-l="Flight">${has(r.flight_usd)?link(r.flight_link,usd(r.flight_usd))+(has(r.bag_fee_usd)?` <span class="count">+ ${esc(usd(r.bag_fee_usd))} bags</span>`:'')+`<small>${esc(r.flight_summary)}</small>`:(String(r.needs_airfare)==='false'||(r.priced&&!has(r.flight_usd))?'<small>drive, no flight</small>':'')}</td>
     <td data-l="Lodging">${has(r.lodging_total_usd)?link(r.lodging_link,usd(r.lodging_total_usd))+`<small>${esc(r.lodging_name)}${r.lodging_rating?' · '+esc(r.lodging_rating)+'/5':''} · ${esc(r.lodging_source)}</small>`:''}</td>
     <td class="n" data-l="Price">${r.priced?`<b>${esc(usd(price(r)))}</b><small>${esc(modeWord())}</small>`:`<span class="fail">${esc(String(r.status||'').replace(/_/g,' '))}</span>`}</td>
     <td data-l="Value"><span class="v ${v.up?'up':'dn'}">${esc(v.t)}</span>${r.notes?`<small>${esc(r.notes)}</small>`:''}</td></tr>`}).join(''):'<tr><td colspan="7">No trips match these filters.</td></tr>';

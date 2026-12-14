@@ -63,6 +63,15 @@ For each place × window:
    Record `price.total_price` (the **total for the whole party**) and a one-line summary
    (airline, via, durations, fare name). Expedia returns no per-itinerary booking link, so
    leave `flight_link` empty and never construct one.
+   - **Basic fares with a bag fee** (only when the trip type has
+     `flights.basic_fare_with_bag_fee: true`; Decision 002): if no non-basic fare passes,
+     take the cheapest reasonable basic fare **whose `baggage_fees` list a FIRST_BAG fee**.
+     Set `"fare_basic": true` and
+     `"bag_fee_usd"` = `flights.checked_bags` × that FIRST_BAG fee × 2 (each way; the
+     connector doesn't say per direction, so assume it is, which never understates). Say in
+     `flight_summary` that it is a basic fare with no carry-on and in `notes` how the bag fee
+     was worked out. If the fare lists no bag fee, the row stays `no_valid_flight`.
+     Non-basic fares leave `fare_basic` false and `bag_fee_usd` null.
    - **If nothing in the first 5 passes**, try once more before giving up: the next airport
      in `airports` if there is one, otherwise the same search with `number_of_stops: 2` (then
      the 6-hour layover rule still applies, and the summary must say "2 stops"). If that
@@ -106,7 +115,7 @@ The file is `data/runs/<YYYY-MM-DD>_raw.json`: a JSON list with one object per p
  "trip_type": "all_inclusive", "party": "4 adults, 2 rooms", "tier": "",
  "region": "Caribbean & Central America", "needs_airfare": true,
  "depart_date": "2027-03-12", "return_date": "2027-03-19", "nights": 7, "status": "ok",
- "flight_usd": 2240.0, "flight_summary": "JetBlue, nonstop, 4h05 out / 4h20 back (Blue fare)",
+ "flight_usd": 2240.0, "fare_basic": false, "bag_fee_usd": null, "flight_summary": "JetBlue, nonstop, 4h05 out / 4h20 back (Blue fare)",
  "flight_link": "", "lodging_name": "... (all-inclusive)", "lodging_rating": 4.5,
  "lodging_total_usd": 4980.0, "lodging_source": "Tripadvisor", "lodging_link": "https://...",
  "activities_usd": null, "notes": ""}

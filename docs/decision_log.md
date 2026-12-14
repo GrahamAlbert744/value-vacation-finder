@@ -3,6 +3,25 @@
 Changes that alter what the scan searches or how results are judged. Newest first.
 Format: date / decision / reason / alternatives / implications / follow-up.
 
+## Decision 002: basic fares plus bag fee for Atlantic Canada (2026-12-13)
+- **Decision:** For `family_atlantic` only, accept a basic fare with no carry-on when the
+  connector lists its checked-bag fee. The flight price then adds 2 checked bags × the
+  FIRST_BAG fee × 2 (each way). Rows carry `fare_basic` and `bag_fee_usd`, and a basic fare
+  without a bag fee is never priced.
+- **Reason:** In the first monthly run, Halifax, PEI and Cape Breton found no valid flight.
+  Air Canada sells only BASIC fares on those routes, and Expedia's basic-economy filter
+  misses them. Graham chose to price them with the bag fee rather than leave them out.
+- **Alternatives:**
+  - Keep excluding basic fares (rejected: Anjali's child trips would stay unpriced).
+  - Accept basic fares without adding bags (rejected: understates the real cost).
+- **Implications:**
+  - "Each way" and 2 bags are assumptions: the connector gives the fee per bag but not per
+    direction, so the higher reading is used, and a basic fare never looks cheaper than it is.
+  - A seat-choice fee (also extra on basic fares) is not added.
+  - The other trip types still exclude basic fares.
+- **Follow-up:** if Cancún or Punta Cana keep failing on basic fares, consider turning
+  `basic_fare_with_bag_fee` on for `all_inclusive` too.
+
 ## Decision 001: monthly scan around Anjali's four trip types (2026-12-13)
 - **Decision:** Organize `config/targets.yaml` by `trip_type`. Anjali's four types are
   scanned in full every month with 2 in-season date windows per place:

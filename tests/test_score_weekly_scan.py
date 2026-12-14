@@ -44,6 +44,21 @@ def test_history_comparison_needs_three_runs_and_ranks_first():
     assert lisbon["rank"] == 1
 
 
+def test_basic_fare_adds_its_bag_fee():
+    r = row("Halifax", "Atlantic Canada", 1713.72, 800.0, nights=5)
+    r.update(fare_basic=True, bag_fee_usd=360.0)
+    out = sws.score([r], [])
+    assert out[0]["total_usd"] == round(1713.72 + 360.0 + 800.0, 2)
+
+
+def test_basic_fare_without_bag_fee_is_not_priced():
+    r = row("Halifax", "Atlantic Canada", 1713.72, 800.0, nights=5)
+    r["fare_basic"] = True
+    out = sws.score([r], [])
+    assert out[0]["total_usd"] is None
+    assert out[0]["status"] == "incomplete"
+
+
 def test_peers_are_grouped_by_trip_type_not_region():
     ski = row("Oslo", "Scandinavia", 1000.0, 400.0, nights=10)
     ski2 = row("Åre", "Scandinavia", 1000.0, 1000.0, nights=10)

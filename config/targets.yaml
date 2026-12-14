@@ -26,6 +26,10 @@ trip_types:
     horizon_months: { min: 2, max: 9 }
     season_months: [6, 7, 8, 9]
     lodging: { min_rating: 4.0, amenities: [], hotel_types: [] }
+    # Air Canada sells only BASIC fares (no carry-on) on these routes (seen 2026-12-13).
+    # Graham's call (Decision 002): accept a basic fare when the connector lists its
+    # checked-bag fee, and add checked_bags x that fee x 2 (each way) to the flight price.
+    flights: { basic_fare_with_bag_fee: true, checked_bags: 2 }
   southeast_asia_long:
     label: "Long trip: Southeast Asia"
     every_run: true

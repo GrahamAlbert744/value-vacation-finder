@@ -16,7 +16,9 @@ Changed:  2026-12-13: rows carry `trip_type` and `party` (Anjali's trip types; r
           page gets one section per trip type (labels from config/targets.yaml).
 
 Value logic (never invents a price):
-  total_usd        = flight_usd (0 if no airfare needed) + lodging_total_usd (+ activities_usd if given)
+  total_usd        = flight_usd (0 if no airfare needed) + bag_fee_usd (basic fares, from 2026-12-13)
+                     + lodging_total_usd (+ activities_usd if given). A row with fare_basic true
+                     and no bag_fee_usd is "incomplete", never priced without its bags.
   vs_peers_pct     = how far this trip's cost per night sits below the median cost per night of
                      the same trip type in this run (rows without a trip type: same region and
                      tier) (cross-sectional; usable from the first run)
@@ -52,7 +54,8 @@ DEFAULT_PARTY = "2 adults"  # rows written before 2026-12-13 have no party colum
 FIELDS = [
     "run_id", "run_date", "place", "trip_type", "party", "tier", "region",
     "depart_date", "return_date", "nights",
-    "status", "flight_usd", "flight_summary", "flight_link", "lodging_name", "lodging_rating",
+    "status", "flight_usd", "fare_basic", "bag_fee_usd", "flight_summary", "flight_link",
+    "lodging_name", "lodging_rating",
     "lodging_total_usd", "lodging_source", "lodging_link", "activities_usd", "notes",
     "total_usd", "per_night_usd", "vs_peers_pct", "n_prior_runs", "usual_total_usd",
     "vs_usual_pct", "value_label", "value_score", "rank",
@@ -103,9 +106,14 @@ def score(rows: list[dict], history: list[dict]) -> list[dict]:
         flight = num(r.get("flight_usd"))
         lodging = num(r.get("lodging_total_usd"))
         activities = num(r.get("activities_usd")) or 0.0
+        bags = num(r.get("bag_fee_usd"))
         needs_air = r.get("needs_airfare", True) not in (False, "false", "False")
-        if r.get("status", "ok") == "ok" and lodging is not None and (flight is not None or not needs_air):
-            r["total_usd"] = round((flight or 0.0) + lodging + activities, 2)
+        basic = r.get("fare_basic") in (True, "true", "True")
+        # A basic fare is priced only with its bag fee; without one it would look too cheap.
+        bags_ok = not basic or bags is not None
+        if (r.get("status", "ok") == "ok" and lodging is not None and bags_ok
+                and (flight is not None or not needs_air)):
+            r["total_usd"] = round((flight or 0.0) + (bags or 0.0) + lodging + activities, 2)
             r["per_night_usd"] = round(r["total_usd"] / r["nights"], 2)
         else:
             r["total_usd"] = None
